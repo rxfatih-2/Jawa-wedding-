@@ -1,430 +1,356 @@
-/* ============================================
-   UNDANGAN PERNIKAHAN ADAT JAWA
-   File: script.js
-   Versi: 4.0 (Integrasi Video Cover & Modal Galeri)
-   ============================================ */
+document.addEventListener("DOMContentLoaded", () => {
+  const WHATSAPP_NUMBER = "6288226621362";
+  const WEDDING_DATE = new Date("2026-12-20T08:00:00+07:00").getTime();
 
-(function() {
-  'use strict';
+  const body = document.body;
+  const gateOverlay = document.getElementById("gate-overlay");
+  const gateVideo = document.getElementById("gate-video");
+  const openGateBtn = document.getElementById("open-gate-btn");
+  const bgMusic = document.getElementById("bg-music");
 
-  /* ============================================
-     1. KONTROL MUSIK (GONG)
-     ============================================ */
-  function initMusik() {
-    const btnMusik = document.getElementById('toggleMusik');
-    const backsound = document.getElementById('backsound');
+  const hamburgerBtn = document.getElementById("hamburger-btn");
+  const navDrawer = document.getElementById("nav-drawer");
+  const navBackdrop = document.getElementById("nav-backdrop");
+  const closeDrawerBtn = document.getElementById("close-drawer-btn");
+  const drawerLinks = document.querySelectorAll(".drawer-link");
 
-    if (!btnMusik || !backsound) return;
+  let isMusicPlaying = false;
+  let isGateOpened = false;
+  let touchStartY = 0;
 
-    btnMusik.addEventListener('click', () => {
-      if (backsound.paused) {
-        backsound.play().then(() => {
-          btnMusik.classList.add('aktif');
-        }).catch(() => {});
-      } else {
-        backsound.pause();
-        btnMusik.classList.remove('aktif');
-      }
-    });
+  function startBackgroundMusic() {
+    if (!bgMusic || isMusicPlaying) return;
 
-    backsound.addEventListener('play', () => btnMusik.classList.add('aktif'));
-    backsound.addEventListener('pause', () => btnMusik.classList.remove('aktif'));
-  }
-
-  /* ============================================
-     2. BUKA UNDANGAN (Overlay Pembuka + Video Cover)
-     ============================================ */
-  function initBukaUndangan() {
-    const btn = document.getElementById('bukaUndangan');
-    const overlay = document.getElementById('overlayPembuka');
-    const backsound = document.getElementById('backsound');
-    const btnMusik = document.getElementById('toggleMusik');
-
-    if (!overlay) {
-      document.body.style.overflow = 'auto';
-      return;
-    }
-
-    if (!btn) {
-      setTimeout(() => {
-        overlay.classList.add('terbuka');
-        document.body.style.overflow = 'auto';
-        setTimeout(() => { overlay.style.display = 'none'; }, 600);
-      }, 1000);
-      return;
-    }
-
-    // Kunci scroll saat overlay aktif
-    document.body.style.overflow = 'hidden';
-
-    let sudahBuka = false;
-
-    function bukaUndangan() {
-      if (sudahBuka) return;
-      sudahBuka = true;
-
-      // Animasi overlay keluar
-      overlay.classList.add('terbuka');
-
-      // Putar musik
-      if (backsound) {
-        backsound.play().then(() => {
-          if (btnMusik) btnMusik.classList.add('aktif');
-        }).catch(() => {
-          console.warn('⚠️ Autoplay ditolak browser, klik tombol gong untuk memutar musik.');
+    bgMusic.volume = 0.25;
+    const playPromise = bgMusic.play();
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          isMusicPlaying = true;
+          let vol = 0.25;
+          const fadeTimer = setInterval(() => {
+            if (vol < 0.85) {
+              vol = Math.min(0.85, vol + 0.1);
+              bgMusic.volume = vol;
+            } else {
+              clearInterval(fadeTimer);
+            }
+          }, 180);
+          removeAudioUnlockListeners();
+        })
+        .catch(() => {
+          isMusicPlaying = false;
         });
-      }
-
-      // Aktifkan scroll
-      document.body.style.overflow = 'auto';
-
-      // Sembunyikan overlay setelah animasi selasai
-      setTimeout(() => {
-        overlay.style.display = 'none';
-      }, 700);
     }
+  }
 
-    // Trigger 1: Klik tombol Buka Undangan
-    btn.addEventListener('click', bukaUndangan);
+  function handleUserAudioGesture() {
+    startBackgroundMusic();
+  }
 
-    // Trigger 2: Klik di area overlay (luar kotak konten)
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) {
-        bukaUndangan();
-      }
+  const audioEvents = ["click", "touchstart", "touchmove", "wheel", "scroll", "keydown"];
+  audioEvents.forEach((evt) => {
+    window.addEventListener(evt, handleUserAudioGesture, { passive: true });
+  });
+
+  function removeAudioUnlockListeners() {
+    audioEvents.forEach((evt) => {
+      window.removeEventListener(evt, handleUserAudioGesture);
     });
+  }
 
-    // Trigger 3: Tekan tombol Escape
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !sudahBuka) {
-        bukaUndangan();
-      }
-    });
+  function openInvitationGate() {
+    startBackgroundMusic();
+    if (!gateOverlay || isGateOpened) return;
 
-    // Trigger 4: Fallback auto-buka setelah 15 detik
+    isGateOpened = true;
+    gateOverlay.classList.add("is-opened");
+    gateOverlay.setAttribute("aria-hidden", "true");
+    body.classList.remove("gate-locked");
+
     setTimeout(() => {
-      if (!sudahBuka) {
-        console.warn('⚠️ Auto-buka undangan setelah 15 detik (fallback)');
-        bukaUndangan();
+      if (gateVideo && !gateVideo.paused) {
+        gateVideo.pause();
       }
-    }, 15000);
+      gateOverlay.style.display = "none";
+    }, 900);
   }
 
-  /* ============================================
-     3. MODAL POPUP GALERI
-     ============================================ */
-  function initModalGaleri() {
-    const modal = document.getElementById('modalGaleri');
-    if (!modal) return;
-
-    // Tutup galeri jika area hitam di luar konten diklik
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        modal.style.display = 'none';
-      }
-    });
-
-    // Tutup galeri jika menekan tombol Escape
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && modal.style.display === 'block') {
-        modal.style.display = 'none';
-      }
+  if (openGateBtn) {
+    openGateBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openInvitationGate();
     });
   }
 
-  /* ============================================
-     4. FORM UCAPAN & DOA
-     ============================================ */
-  function initFormUcapan() {
-    const form = document.getElementById('formUcapan');
-    const daftar = document.getElementById('daftarUcapan');
-    
-    if (!form || !daftar) return;
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-
-      const nama = document.getElementById('nama').value.trim();
-      const pesan = document.getElementById('pesan').value.trim();
-      const kehadiran = document.getElementById('kehadiran').value;
-
-      if (!nama || !pesan) {
-        tampilkanNotifikasi('Mohon lengkapi nama lan pesan!', 'warning');
-        return;
-      }
-
-      const statusIcon = {
-        'hadir': '✅ ',
-        'tidak': '❌ ',
-        'ragu': '❓ '
-      }[kehadiran] || '';
-
-      const item = document.createElement('div');
-      item.className = 'ucapan-item';
-      item.innerHTML = `
-        <p class="ucapan-nama">${statusIcon}${escapeHtml(nama)}</p>
-        <p class="ucapan-pesan">"${escapeHtml(pesan)}"</p>
-      `;
-
-      daftar.insertBefore(item, daftar.firstChild);
-
-      item.style.opacity = '0';
-      item.style.transform = 'translateY(-20px)';
-      requestAnimationFrame(() => {
-        item.style.transition = 'all 0.6s ease';
-        item.style.opacity = '1';
-        item.style.transform = 'translateY(0)';
-      });
-
-      form.reset();
-      tampilkanNotifikasi('Matur nuwun! Ucapan panjenengan sampun kacathet. 🙏', 'success');
+  if (gateOverlay) {
+    gateOverlay.addEventListener("click", () => {
+      openInvitationGate();
     });
-  }
 
-  /* ============================================
-     5. SALIN REKENING
-     ============================================ */
-  function initSalinRekening() {
-    document.querySelectorAll('.tombol-salin').forEach(btn => {
-      btn.addEventListener('click', function() {
-        const targetId = this.getAttribute('data-target');
-        const nomor = this.getAttribute('data-nomor');
-        
-        if (!nomor) return;
-
-        const el = document.getElementById(targetId);
-
-        function suksesCopy() {
-          if (!el) return;
-          const original = el.textContent;
-          el.textContent = '✓ Kacathet!';
-          el.style.color = '#8B6914';
-          el.style.background = 'rgba(201,162,39,0.25)';
-
-          tampilkanNotifikasi('Nomor rekening sampun kasalin! 📋', 'success');
-
-          setTimeout(() => {
-            el.textContent = original;
-            el.style.color = '';
-            el.style.background = '';
-          }, 1800);
+    gateOverlay.addEventListener(
+      "wheel",
+      (e) => {
+        if (e.deltaY > 5) {
+          openInvitationGate();
         }
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(nomor).then(suksesCopy).catch(() => {
-            fallbackCopy(nomor, suksesCopy);
-          });
-        } else {
-          fallbackCopy(nomor, suksesCopy);
-        }
-      });
-    });
-  }
-
-  function fallbackCopy(text, callback) {
-    try {
-      const temp = document.createElement('textarea');
-      temp.value = text;
-      temp.style.position = 'fixed';
-      temp.style.opacity = '0';
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      callback();
-    } catch (err) {
-      alert('Nomor rekening: ' + text);
-    }
-  }
-
-  /* ============================================
-     6. SCROLL REVEAL (EFEK MUNCUL SAAT SCROLL)
-     ============================================ */
-  function initScrollReveal() {
-    // Memilih elemen utama di luar modal galeri
-    const elemen = document.querySelectorAll(
-      'section:not(.galeri-jawa) .kartu-pengantin, .kartu-momen, ' +
-      '.kartu-acara, .kartu-hadiah, .form-rsvp, .kutipan-box, .daftar-ucapan, ' +
-      '.alamat-kado, .panutup-box, .countdown-box'
+      },
+      { passive: true }
     );
 
-    if (!elemen.length) return;
-
-    if (!('IntersectionObserver' in window)) {
-      elemen.forEach(el => {
-        el.style.opacity = '1';
-        el.style.transform = 'none';
-      });
-      return;
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.style.opacity = '1';
-          entry.target.style.transform = 'translateY(0)';
-          observer.unobserve(entry.target);
+    gateOverlay.addEventListener(
+      "touchstart",
+      (e) => {
+        if (e.touches && e.touches.length > 0) {
+          touchStartY = e.touches[0].clientY;
         }
-      });
-    }, {
-      threshold: 0.15,
-      rootMargin: '0px 0px -50px 0px'
-    });
+        startBackgroundMusic();
+      },
+      { passive: true }
+    );
 
-    elemen.forEach(el => {
-      el.style.opacity = '0';
-      el.style.transform = 'translateY(30px)';
-      el.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
-      observer.observe(el);
-    });
+    gateOverlay.addEventListener(
+      "touchmove",
+      (e) => {
+        if (e.touches && e.touches.length > 0) {
+          const deltaY = touchStartY - e.touches[0].clientY;
+          if (Math.abs(deltaY) > 22) {
+            openInvitationGate();
+          }
+        }
+      },
+      { passive: true }
+    );
   }
 
-  /* ============================================
-     7. COUNTDOWN HITUNG MUNDUR
-     ============================================ */
-  function initCountdown() {
-    const countdownEl = document.getElementById('countdown');
-    if (!countdownEl) return;
-
-    const tanggalNikah = new Date('2026-10-15T08:00:00').getTime();
-
-    const hari = document.getElementById('cd-hari');
-    const jam = document.getElementById('cd-jam');
-    const menit = document.getElementById('cd-menit');
-    const detik = document.getElementById('cd-detik');
-
-    let interval;
-
-    function update() {
-      const now = new Date().getTime();
-      const selisih = tanggalNikah - now;
-
-      if (selisih < 0) {
-        countdownEl.innerHTML = '<p class="cd-selesai">ꦄꦕꦫꦫꦩ꧀ꦥꦸꦁꦔꦤ꧀<br><em>Acara telah berlangsung</em></p>';
-        if (interval) clearInterval(interval);
-        return;
-      }
-
-      const d = Math.floor(selisih / (1000 * 60 * 60 * 24));
-      const h = Math.floor((selisih % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const m = Math.floor((selisih % (1000 * 60 * 60)) / (1000 * 60));
-      const s = Math.floor((selisih % (1000 * 60)) / 1000);
-
-      if (hari) hari.textContent = String(d).padStart(2, '0');
-      if (jam) jam.textContent = String(h).padStart(2, '0');
-      if (menit) menit.textContent = String(m).padStart(2, '0');
-      if (detik) detik.textContent = String(s).padStart(2, '0');
-    }
-
-    update();
-    interval = setInterval(update, 1000);
-  }
-
-  /* ============================================
-     8. TOMBOL KE ATAS
-     ============================================ */
-  function initTombolKeAtas() {
-    const btn = document.getElementById('keAtas');
-    if (!btn) return;
-
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 400) {
-        btn.classList.add('tampil');
+  // Hamburger Menu Mengikuti Scroll
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!hamburgerBtn) return;
+      if (window.scrollY > 50) {
+        hamburgerBtn.classList.add("is-scrolled");
       } else {
-        btn.classList.remove('tampil');
+        hamburgerBtn.classList.remove("is-scrolled");
       }
-    }, { passive: true });
+    },
+    { passive: true }
+  );
 
-    btn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  function openDrawer() {
+    if (!navDrawer || !navBackdrop || !hamburgerBtn) return;
+    navDrawer.classList.add("is-open");
+    navDrawer.setAttribute("aria-hidden", "false");
+    navBackdrop.hidden = false;
+    hamburgerBtn.setAttribute("aria-expanded", "true");
+    if (closeDrawerBtn) closeDrawerBtn.focus();
+  }
+
+  function closeDrawer() {
+    if (!navDrawer || !navBackdrop || !hamburgerBtn) return;
+    navDrawer.classList.remove("is-open");
+    navDrawer.setAttribute("aria-hidden", "true");
+    navBackdrop.hidden = true;
+    hamburgerBtn.setAttribute("aria-expanded", "false");
+    hamburgerBtn.focus();
+  }
+
+  if (hamburgerBtn) {
+    hamburgerBtn.addEventListener("click", () => {
+      const expanded = hamburgerBtn.getAttribute("aria-expanded") === "true";
+      if (expanded) {
+        closeDrawer();
+      } else {
+        openDrawer();
+      }
     });
   }
 
-  /* ============================================
-     9. SHARE WHATSAPP
-     ============================================ */
-  function initShareWA() {
-    const btn = document.getElementById('shareWA');
-    if (!btn) return;
-
-    btn.addEventListener('click', () => {
-      const pesan = encodeURIComponent(
-        'Sugeng rawuh! Kami ngundang panjenengan dhumateng mantenan:\n\n' +
-        '💍 Andi & Sarah\n' +
-        '📅 Senin Pahing, 15 Oktober 2026\n' +
-        '📍 Gedung Graha Wisata, Surabaya\n\n' +
-        'Serat ulem lengkap: ' + window.location.href
-      );
-      
-      window.open('https://api.whatsapp.com/send?text=' + pesan, '_blank');
-    });
+  if (closeDrawerBtn) {
+    closeDrawerBtn.addEventListener("click", closeDrawer);
   }
 
-  /* ============================================
-     10. SMOOTH SCROLL
-     ============================================ */
-  function initSmoothScroll() {
-    document.querySelectorAll('a[href^="#"]').forEach(link => {
-      link.addEventListener('click', function(e) {
-        const targetId = this.getAttribute('href');
-        if (targetId === '#') return;
-
-        const target = document.querySelector(targetId);
-        if (target) {
-          e.preventDefault();
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    });
+  if (navBackdrop) {
+    navBackdrop.addEventListener("click", closeDrawer);
   }
 
-  /* ============================================
-     UTILITIES / HELPER
-     ============================================ */
-  function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
+  drawerLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      closeDrawer();
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && navDrawer && navDrawer.classList.contains("is-open")) {
+      closeDrawer();
+    }
+    if (!isGateOpened && (e.key === "Enter" || e.key === "ArrowDown")) {
+      openInvitationGate();
+    }
+  });
+
+  // Hitung Mundur
+  const daysEl = document.getElementById("cd-days");
+  const hoursEl = document.getElementById("cd-hours");
+  const minutesEl = document.getElementById("cd-minutes");
+  const secondsEl = document.getElementById("cd-seconds");
+
+  function updateCountdown() {
+    const now = Date.now();
+    const diff = Math.max(0, WEDDING_DATE - now);
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+
+    if (daysEl) daysEl.textContent = String(days).padStart(2, "0");
+    if (hoursEl) hoursEl.textContent = String(hours).padStart(2, "0");
+    if (minutesEl) minutesEl.textContent = String(minutes).padStart(2, "0");
+    if (secondsEl) secondsEl.textContent = String(seconds).padStart(2, "0");
+  }
+
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // Reveal Saat Discroll
+  const revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14 }
+    );
+    revealEls.forEach((el) => observer.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add("is-visible"));
+  }
+
+  // Buku Tamu & WhatsApp RSVP
+  const rsvpForm = document.getElementById("rsvp-form");
+  const wishesList = document.getElementById("wishes-list");
+  const wishBadge = document.getElementById("wish-count-badge");
+  const formFeedback = document.getElementById("form-feedback");
+  const waRsvpBtn = document.getElementById("wa-rsvp-btn");
+  const STORAGE_KEY = "jawa_wedding_wishes_v1";
+
+  function escapeHTML(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
     return div.innerHTML;
   }
 
-  function tampilkanNotifikasi(pesan, tipe = 'info') {
-    const old = document.querySelector('.notif-toast');
-    if (old) old.remove();
-
-    const notif = document.createElement('div');
-    notif.className = 'notif-toast notif-' + tipe;
-    notif.textContent = pesan;
-    document.body.appendChild(notif);
-
-    requestAnimationFrame(() => {
-      notif.style.opacity = '1';
-      notif.style.transform = 'translateX(-50%) translateY(0)';
-    });
-
-    setTimeout(() => {
-      notif.style.opacity = '0';
-      notif.style.transform = 'translateX(-50%) translateY(-20px)';
-      setTimeout(() => notif.remove(), 400);
-    }, 3000);
+  function renderWishCard(item) {
+    if (!wishesList) return;
+    const card = document.createElement("article");
+    card.className = "wish-card";
+    card.innerHTML = `
+      <div class="wish-top">
+        <strong>${escapeHTML(item.name)}</strong>
+        <span class="wish-tag">${escapeHTML(item.status)} (${escapeHTML(item.count)})</span>
+      </div>
+      <p>${escapeHTML(item.wish)}</p>
+    `;
+    wishesList.prepend(card);
   }
 
-  /* ============================================
-     INISIALISASI SEMUA
-     ============================================ */
-  document.addEventListener('DOMContentLoaded', () => {
-    initMusik();
-    initBukaUndangan();
-    initModalGaleri();
-    initFormUcapan();
-    initSalinRekening();
-    initScrollReveal();
-    initCountdown();
-    initTombolKeAtas();
-    initShareWA();
-    initSmoothScroll();
-    
-    console.log('✅ Undangan Pernikahan Adat Jawa v4.0 siap!');
-  });
+  function updateWishCount() {
+    if (!wishesList || !wishBadge) return;
+    const total = wishesList.querySelectorAll(".wish-card").length;
+    wishBadge.textContent = `${total} Ucapan`;
+  }
 
-})();
-           
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    saved.forEach((item) => renderWishCard(item));
+    updateWishCount();
+  } catch (_) {
+    updateWishCount();
+  }
+
+  if (rsvpForm) {
+    rsvpForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById("guest-name");
+      const statusInput = document.getElementById("guest-status");
+      const countInput = document.getElementById("guest-count");
+      const wishInput = document.getElementById("guest-wish");
+
+      const name = nameInput.value.trim();
+      const status = statusInput.value;
+      const count = countInput.value;
+      const wish = wishInput.value.trim();
+
+      if (!name || !wish) {
+        if (formFeedback) {
+          formFeedback.textContent = "Mohon lengkapi nama tamu dan doa restu terlebih dahulu.";
+        }
+        (!name ? nameInput : wishInput).focus();
+        return;
+      }
+
+      const newEntry = { name, status, count, wish };
+      renderWishCard(newEntry);
+      updateWishCount();
+
+      try {
+        const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        existing.push(newEntry);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+      } catch (_) {}
+
+      rsvpForm.reset();
+      if (formFeedback) {
+        formFeedback.textContent = "Matur nuwun, doa restu panjenengan sampun kacathet.";
+      }
+    });
+  }
+
+  if (waRsvpBtn) {
+    waRsvpBtn.addEventListener("click", () => {
+      const name = document.getElementById("guest-name").value.trim() || "Tamu Undangan";
+      const status = document.getElementById("guest-status").value;
+      const count = document.getElementById("guest-count").value;
+      const wish =
+        document.getElementById("guest-wish").value.trim() ||
+        "Ndherek mangayubagya pawiwahan Arya & Sekar.";
+
+      const message =
+        `Sugeng Rawuh, kula *${name}* badhe konfirmasi pawiwahan Arya & Sekar.%0A` +
+        `Keterangan: *${status}* (${count})%0A` +
+        `Doa Restu: "${wish}"`;
+
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, "_blank", "noopener,noreferrer");
+    });
+  }
+
+  // Salin Nomor Rekening
+  const copyButtons = document.querySelectorAll(".btn-copy");
+  const copyStatus = document.getElementById("copy-status");
+
+  copyButtons.forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const targetId = btn.getAttribute("data-copy-target");
+      const targetEl = document.getElementById(targetId);
+      if (!targetEl) return;
+
+      const textToCopy = targetEl.textContent.trim();
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        if (copyStatus) {
+          copyStatus.textContent = `Nomor rekening ${textToCopy} berhasil disalin.`;
+        }
+      } catch (_) {
+        if (copyStatus) {
+          copyStatus.textContent = `Silakan salin manual nomor rekening: ${textToCopy}`;
+        }
+      }
+    });
+  });
+});
