@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Galeri Foto dan Video Pawiwahan Adat Jawa — Arya & Sekar.">
+  <title>Galeri Foto &amp; Video — Pawiwahan Arya &amp; Sekar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="galeri.css">
+</head>
+<body>
+  <a href="#main-gallery" class="skip-link">Langsung ke galeri foto dan video</a>
+
+  <audio id="bg-music" src="Assets/beauty%20and%20the%20beat.mp3" loop preload="auto"></audio>
+
+  <!-- Hamburger Menu Melayang Mengikuti Scroll -->
+  <button
+    type="button"
+    id="hamburger-btn"
+    class="hamburger-btn"
+    aria-label="Buka menu navigasi galeri"
+    aria-expanded="false"
+    aria-controls="nav-drawer"
+  >
+    <span class="hamburger-lines" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+    <span class="hamburger-text">Menu</span>
+  </button>
+
+  <div id="nav-backdrop" class="nav-backdrop" hidden></div>
+
+  <nav id="nav-drawer" class="nav-drawer" aria-label="Navigasi Galeri" aria-hidden="true">
+    <div class="drawer-header">
+      <span class="drawer-title">Galeri Pawiwahan</span>
+      <button type="button" id="close-drawer-btn" class="drawer-close" aria-label="Tutup menu navigasi">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <ul class="drawer-links">
+      <li><a href="#galeri-foto" class="drawer-link">Potret Prewedding (4 Foto)</a></li>
+      <li><a href="#galeri-video" class="drawer-link">Video Momen (2 Video)</a></li>
+    </ul>
+
+    <div class="drawer-footer">
+      <a href="index.html" class="btn-back-main">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M19 12H5M11 6L5 12L11 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Kembali ke Undangan Utama</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Header Galeri -->
+  <header class="gallery-hero">
+    <div class="batik-pattern-dark" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <a href="index.html" class="top-back-link">&larr; Kembali ke Undangan Utama</a>
+      <p class="eyebrow">Dokumentasi Adat Jawa</p>
+      <h1 class="gallery-title">Galeri Foto &amp; Video</h1>
+      <p class="gallery-subtitle">
+        Rangkaian potret saha rekaman momen pinangan Raden Bagus Arya &amp; Raden Ajeng Sekar.
+      </p>
+    </div>
+  </header>
+
+  <main id="main-gallery">
+    <!-- Bagian Foto 1 s.d. Foto 4 -->
+    <section id="galeri-foto" class="section-parchment">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Bagian Sepisan</p>
+          <h2 class="heading-serif">Potret Prewedding Adat Jawa</h2>
+          <p class="lead-text">Ketuk foto untuk memperbesar tampilan layar penuh.</p>
+        </div>
+
+        <div class="photo-grid">
+          <figure class="photo-card">
+            <button type="button" class="photo-trigger" data-index="0" aria-label="Perbesar Foto Prewedding 1">
+              <img src="Assets/FOTO1.jpg" alt="Potret Prewedding Adat Jawa 1" width="600" height="800" loading="eager">
+              <span class="photo-caption">Potret I &mdash; Busana Adat Keraton</span>
+            </button>
+          </figure>
+
+          <figure class="photo-card">
+            <button type="button" class="photo-trigger" data-index="1" aria-label="Perbesar Foto Prewedding 2">
+              <img src="Assets/FOTO2.jpg" alt="Potret Prewedding Adat Jawa 2" width="600" height="800" loading="lazy">
+              <span class="photo-caption">Potret II &mdash; Pendopo &amp; Sogan</span>
+            </button>
+          </figure>
+
+          <figure class="photo-card">
+            <button type="button" class="photo-trigger" data-index="2" aria-label="Perbesar Foto Prewedding 3">
+              <img src="Assets/FOTO3.jpg" alt="Potret Prewedding Adat Jawa 3" width="600" height="800" loading="lazy">
+              <span class="photo-caption">Potret III &mdash; Prasetya Tresna</span>
+            </button>
+          </figure>
+
+          <figure class="photo-card">
+            <button type="button" class="photo-trigger" data-index="3" aria-label="Perbesar Foto Prewedding 4">
+              <img src="Assets/FOTO4.jpg" alt="Potret Prewedding Adat Jawa 4" width="600" height="800" loading="lazy">
+              <span class="photo-caption">Potret IV &mdash; Pangestu Kulawarga</span>
+            </button>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian Video 1 dan Video 2 -->
+    <section id="galeri-video" class="section-sogan">
+      <div class="batik-pattern-dark" aria-hidden="true"></div>
+      <div class="container">
+        <div class="section-heading light">
+          <p class="eyebrow">Bagian Kalih</p>
+          <h2 class="heading-serif">Video Momen Pawiwahan</h2>
+          <p class="lead-text">Backsound undangan akan dijeda otomatis saat Anda memutar video.</p>
+        </div>
+
+        <div class="video-grid">
+          <article class="video-card">
+            <div class="video-wrapper">
+              <video
+                class="gallery-video"
+                src="Assets/VIDEO1.mp4"
+                controls
+                playsinline
+                preload="metadata"
+                poster="Assets/FOTO1.jpg"
+              ></video>
+            </div>
+            <div class="video-info">
+              <span class="video-tag">Video 01</span>
+              <h3>Cuplikan Prewedding &amp; Busana Jawa</h3>
+            </div>
+          </article>
+
+          <article class="video-card">
+            <div class="video-wrapper">
+              <video
+                class="gallery-video"
+                src="Assets/VIDEO2.mp4"
+                controls
+                playsinline
+                preload="metadata"
+                poster="Assets/FOTO2.jpg"
+              ></video>
+            </div>
+            <div class="video-info">
+              <span class="video-tag">Video 02</span>
+              <h3>Kisah &amp; Doa Menuju Hari Bahagia</h3>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Lightbox Foto -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Pratinjau Foto" hidden>
+    <button type="button" id="lb-close" class="lb-btn lb-close" aria-label="Tutup pratinjau">&times;</button>
+    <button type="button" id="lb-prev" class="lb-btn lb-prev" aria-label="Foto sebelumnya">&#8249;</button>
+    <figure class="lb-figure">
+      <img id="lb-img" src="" alt="">
+      <figcaption id="lb-caption"></figcaption>
+    </figure>
+    <button type="button" id="lb-next" class="lb-btn lb-next" aria-label="Foto berikutnya">&#8250;</button>
+  </div>
+
+  <footer class="gallery-footer">
+    <div class="container">
+      <a href="index.html" class="btn-outline-gold">&larr; Kembali ke Undangan Utama</a>
+      <p class="credit">Pawiwahan Arya &amp; Sekar &bull; RXFatih</p>
+    </div>
+  </footer>
+
+  <script src="galeri.js"></script>
+</body>
+</html>
